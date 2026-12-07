@@ -51,7 +51,7 @@ Everything after the MR ID (if present) is optional **Instructions** text and ma
 
 When neither argument, context, nor branch search yields a unique MR ID:
 
-1. **Prefer `AskQuestion`**: ask for MR ID or branch/URL
+1. **Prefer AskUser**: ask for MR ID or branch/URL
 2. If unanswered → **abort** with:
 
 > This command requires a merge request ID (or enough context to identify one).
@@ -66,7 +66,7 @@ The MR ID appears in the user prompt **after the command name** (e.g. `/merge-re
 
 See router / `_common`: all user-facing output in **English**.
 
-Keep fixes minimal: only actionable review items in scope; refuse scope creep. When project conventions under `.cursor/rules/` or `CONTRIBUTING.md` conflict with a review comment, note the conflict rather than silently over-refactoring. AskQuestion before applying writes, commits, and replies.
+Keep fixes minimal: only actionable review items in scope; refuse scope creep. When project conventions under `.cursor/rules/` or `CONTRIBUTING.md` conflict with a review comment, note the conflict rather than silently over-refactoring. AskUser before applying writes, commits, and replies.
 
 ## Content formatting — GitLab or GitHub (strict, MCP / CLI / REST)
 
@@ -135,7 +135,7 @@ EOF
 3. Remaining text → **Instructions** (scope, priorities, exclusions)
 4. If no valid ID token: check **chat context** and **current branch** (see above)
 5. Supplement instructions from context when the prompt has no free text after the ID
-6. If MR ID still unclear → `AskQuestion` or abort (see above)
+6. If MR ID still unclear → **AskUser** or abort (see above)
 7. Derive project path from remote URL or user context
 
 ### Phase 2: Detect platform and load MR data
@@ -287,7 +287,7 @@ Process **only actionable, open review items**. Classify comments:
 
 ### Phase 5: Show fix plan and get confirmation (required)
 
-**Before any code change**, show the full fix plan and all generated text and wait for confirmation via **`AskQuestion`** (or the same numbered options in chat if AskQuestion is unavailable).
+**Before any code change**, show the full fix plan and all generated text and wait for confirmation via **AskUser** (see `lib/ask-user.md`; chat numbered options only if neither question tool exists).
 
 **Do not apply fixes automatically** — only after explicit confirmation.
 
@@ -402,7 +402,7 @@ fix(review): address MR !<id> review comments
 3. *(Later, separate confirmation)* Commit / push / post MR comment
 ```
 
-**AskQuestion** (required — no implicit continuation): Prefer `AskQuestion` with the options below. If that tool is unavailable, present the **same numbered options in chat** and wait for an explicit choice. Do **not** proceed without confirmation.
+**AskUser** (required — no implicit continuation): Use the harness question tool per `lib/ask-user.md` (`AskQuestion` or `ask_user_question`) with the options below. Do **not** dump the options in chat when the tool is available. Chat numbered list only if neither tool exists. Do **not** proceed without confirmation.
 
 > Proceed with applying these fixes?
 
@@ -522,7 +522,7 @@ Output **exactly one** skeleton below — the branch that matches the detected p
 
 ### Phase 8: Next steps — show text and get confirmation (required)
 
-**After the summary**, show the planned **commit message** and **MR/PR comment** in full again and wait for confirmation via **`AskQuestion`** (or the same numbered options in chat if AskQuestion is unavailable).
+**After the summary**, show the planned **commit message** and **MR/PR comment** in full again and wait for confirmation via **AskUser** (see `lib/ask-user.md`; chat numbered options only if neither question tool exists).
 
 **Do not commit, push, or post MR/PR comments automatically** — only after explicit confirmation.
 
@@ -586,7 +586,7 @@ fix(review): address MR !<id> review comments
 - `path/to/file.ts` — <description>
 ```
 
-**AskQuestion** (required — no implicit continuation): Prefer `AskQuestion` with the options below. If that tool is unavailable, present the **same numbered options in chat** and wait for an explicit choice. Do **not** proceed without confirmation.
+**AskUser** (required — no implicit continuation): Use the harness question tool per `lib/ask-user.md` (`AskQuestion` or `ask_user_question`) with the options below. Do **not** dump the options in chat when the tool is available. Chat numbered list only if neither tool exists. Do **not** proceed without confirmation.
 
 > How should the fixes be handled next?
 
@@ -633,10 +633,10 @@ See `merge-request/_common.md`.
 
 | Problem | Action |
 |---------|--------|
-| MR ID cannot be resolved | AskQuestion or abort (see above) |
+| MR ID cannot be resolved | AskUser or abort (see above) |
 | Multiple MRs in context | Ask user which MR/PR is meant |
 | MR/PR not found | Verify ID and project |
-| Unknown remote host | AskQuestion or abort — do not guess. No “push + manual URL” path |
+| Unknown remote host | AskUser or abort — do not guess. No “push + manual URL” path |
 | GitHub without `gh` auth | Abort, guide `gh auth login` |
 | GitLab without `glab` and without MCP | Abort, guide CLI or MCP setup |
 | MCP not authenticated | Guide auth, abort |

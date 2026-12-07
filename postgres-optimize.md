@@ -30,7 +30,7 @@ Triggered manually via `/postgres-optimize <fqdn> [focus]`.
 
 ### Missing or invalid FQDN
 
-**Do not guess.** Prefer `AskQuestion` for FQDN. If unanswered → **abort**:
+**Do not guess.** Prefer **AskUser** (`lib/ask-user.md`) for FQDN. If unanswered → **abort**:
 
 > This command requires a FQDN as an argument.
 > Usage: `/postgres-optimize <fqdn> [focus]`
@@ -41,9 +41,11 @@ Triggered manually via `/postgres-optimize <fqdn> [focus]`.
 Cursor does not inline nested files. **Read** modules with the Read tool, resolving paths relative to this command file:
 1. Prefer **same directory** as this file (skills layout).
 2. Else prefer sibling directory `postgres-optimize/` (commands layout).
+3. Shared AskUser protocol: sibling `lib/ask-user.md` (commands: `…/commands/lib/ask-user.md`; skills: `…/skills/lib/ask-user.md` or the commands `lib/` path).
 
 | Order | When | File (commands) | File (skills) | Purpose |
 |-------|------|-----------------|---------------|---------|
+| 0 | Before first AskUser | `lib/ask-user.md` | `lib/ask-user.md` (or `~/.cursor/commands/lib/ask-user.md`) | Harness question tool (`AskQuestion` / `ask_user_question`) |
 | 1 | Before Phase 0 | `postgres-optimize/_common.md` | `_common.md` | Read-only, SSH, analysis loop |
 | 2 | After Phase 1 SSH OK | `postgres-optimize/collect.md` | `collect.md` | Host + PG metrics collection |
 | 3 | After collect notes | `postgres-optimize/analyze.md` | `analyze.md` | Classify, recommend, report |

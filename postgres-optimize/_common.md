@@ -33,7 +33,7 @@ Execute all passes in this chat (parent agent). Parallel SSH is fine for indepen
 Validate → SSH
        → Collect (keep notes in-session) → Classify + draft recs
        → Challenge loop (≤ 3) → Final report
-       → optional deeper-dive AskQuestion (remote still read-only)
+       → optional deeper-dive AskUser (remote still read-only)
 ```
 
 | Exit | Behavior |
@@ -57,7 +57,7 @@ Validate → SSH
 
 1. FQDN = first token after `/postgres-optimize`; focus = rest (optional)
 2. FQDN: ≥1 dot, no spaces; prefer lowercase
-3. Invalid/missing → AskQuestion or abort (router message)
+3. Invalid/missing → AskUser or abort (router message)
 
 ### Phase 1: SSH check
 
@@ -79,7 +79,7 @@ On failure: report; do not mutate SSH config. Then **Read** `collect.md`.
 
 | Problem | Action |
 |---------|--------|
-| Bad FQDN | AskQuestion or abort |
+| Bad FQDN | AskUser or abort |
 | SSH fail | Report; stop |
 | PG auth fail | OS + file discovery; note gap |
 | No `pg_stat_statements` | Use database/table stats; note limit |

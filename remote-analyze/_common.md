@@ -29,7 +29,7 @@ Execute all passes in this chat (parent agent). Parallel SSH checks are fine for
 ```text
 Validate → SSH check
        → Collect (type module; keep notes in-session) → Challenge (≤ 2)
-       → Report → optional deeper-dive AskQuestion (remote still read-only)
+       → Report → optional deeper-dive AskUser (remote still read-only)
 ```
 
 | Exit | Behavior |
@@ -59,7 +59,7 @@ Deepen collect when focus matches; still absolute remote read-only:
 1. Parse after `/remote-analyze`: subcommand (token 1), FQDN (token 2), focus (rest, optional)
 2. Subcommand ∈ `{host, database, barman}` (lowercase)
 3. FQDN: ≥1 dot, no spaces, hostname-safe chars; prefer lowercase
-4. Invalid/missing → AskQuestion or abort (router message)
+4. Invalid/missing → AskUser or abort (router message)
 
 ### Phase 1: SSH connectivity (read-only)
 
@@ -82,7 +82,7 @@ On failure: report unreachable / auth / host key — **do not** mutate SSH confi
 
 | Problem | Action |
 |---------|--------|
-| Bad args | AskQuestion or abort |
+| Bad args | AskUser or abort |
 | SSH fail | Report; stop collect |
 | Permission denied | Skip check; continue |
 | PG/Barman auth/missing | OS/file fallback; note gap |
