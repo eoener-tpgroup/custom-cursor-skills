@@ -51,7 +51,7 @@ Everything after the MR ID (if present) is optional **Focus** and may contain sp
 
 When neither argument nor context nor branch search yields a unique MR ID:
 
-1. **Prefer `AskQuestion`**: ask for MR ID or branch/URL
+1. **Prefer AskUser**: ask for MR ID or branch/URL
 2. If unanswered → **abort** with:
 
 > This command requires a merge request ID (or enough context to identify one).
@@ -66,7 +66,7 @@ The MR ID appears in the user prompt **after the command name** (e.g. `/merge-re
 
 See router / `_common`: all user-facing output in **English**.
 
-Perform the review in this chat: read the diff and existing discussion, apply the severity scale (Critical/Major/Minor/Suggestion/Question), and deepen security focus when Focus (argument or chat) emphasizes auth, secrets, injection, XSS, or similar. Do not auto-post or invent findings without reading the diff and existing discussion. Post to the forge only on explicit request after AskQuestion.
+Perform the review in this chat: read the diff and existing discussion, apply the severity scale (Critical/Major/Minor/Suggestion/Question), and deepen security focus when Focus (argument or chat) emphasizes auth, secrets, injection, XSS, or similar. Do not auto-post or invent findings without reading the diff and existing discussion. Post to the forge only on explicit request after AskUser.
 
 ## Content formatting — GitLab or GitHub (strict, MCP / CLI / REST)
 
@@ -228,7 +228,7 @@ replacement code
 3. Remaining text → **Focus** (review emphasis, questions, constraints)
 4. If no valid ID token: check **chat context** and **current branch** (see above)
 5. Supplement focus from context when the prompt has no free text after the ID
-6. If MR ID still unclear → `AskQuestion` or abort (see above)
+6. If MR ID still unclear → **AskUser** or abort (see above)
 7. Derive project path from remote URL or user context
 
 ### Phase 2: Detect platform and load MR data
@@ -525,10 +525,10 @@ Posted <n> line comments (Critical: <n>, Major: <n>, …). See threads on the Fi
 
 | Problem | Action |
 |---------|--------|
-| No MR ID can be resolved | AskQuestion or abort (see above) |
+| No MR ID can be resolved | AskUser or abort (see above) |
 | Multiple MRs in context | Ask user which MR is meant |
 | MR/PR not found | Check ID and project |
-| Unknown remote host | AskQuestion or abort — do not guess. No “push + manual URL” path |
+| Unknown remote host | AskUser or abort — do not guess. No “push + manual URL” path |
 | GitHub without `gh` auth | Abort, guide `gh auth login` |
 | GitLab without `glab` and without MCP | Abort, guide CLI or MCP setup |
 | MCP not authenticated | Guide auth, abort |

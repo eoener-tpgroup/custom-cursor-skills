@@ -16,6 +16,7 @@ Each top-level `*.md` file (except `README.md`) is one slash-command (for exampl
 | `remote-analyze` | [`remote-analyze.md`](remote-analyze.md) + [`remote-analyze/`](remote-analyze/) | Subcommands `host` \| `database` \| `barman` (read-only SSH; collect → challenge → report) |
 | `postgres-optimize` | [`postgres-optimize.md`](postgres-optimize.md) + [`postgres-optimize/`](postgres-optimize/) | Read-only PG tuning via `collect` → `analyze` |
 | `ansible` | [`ansible.md`](ansible.md) | Create, extend, improve, or review Ansible roles/playbooks |
+| *(shared)* | [`lib/ask-user.md`](lib/ask-user.md) | AskUser protocol: `AskQuestion` (Cursor) / `ask_user_question` (Grok Build) |
 
 ---
 
@@ -26,11 +27,12 @@ CLI slash-commands are discovered from **top-level** Markdown files only:
 ```text
 ~/.cursor/commands/<name>.md
 ~/.cursor/commands/<name>/          # optional modules Read by the router (not slash-commands themselves)
+~/.cursor/commands/lib/             # shared protocol modules (AskUser); not a slash-command
 ```
 
 Invoked as `/<name> …` (for example `/commit`, `/jira read PITOPS-123`, `/merge-request review !42`).
 
-**Important:** When installing by copy or symlink, always include sibling module directories (`jira/`, `merge-request/`, `remote-analyze/`, `postgres-optimize/`). Routers/modules tell the agent to Read those files; without them the workflows are incomplete.
+**Important:** When installing by copy or symlink, always include sibling module directories (`jira/`, `merge-request/`, `remote-analyze/`, `postgres-optimize/`) **and** `lib/`. Routers/modules tell the agent to Read those files; without them the workflows are incomplete.
 
 ### Clone, then copy
 
@@ -39,19 +41,18 @@ git clone git@github.com:eoener-tpgroup/custom-cursor-skills.git ~/src/custom-cu
 mkdir -p ~/.cursor/commands
 # Top-level command files
 cp ~/src/custom-cursor-skills/*.md ~/.cursor/commands/
-# Module directories for routers
+# Module directories for routers + shared AskUser protocol
 cp -a ~/src/custom-cursor-skills/jira \
       ~/src/custom-cursor-skills/merge-request \
       ~/src/custom-cursor-skills/remote-analyze \
       ~/src/custom-cursor-skills/postgres-optimize \
+      ~/src/custom-cursor-skills/lib \
       ~/.cursor/commands/
 # Optional: keep README out of the commands folder
 rm -f ~/.cursor/commands/README.md
 # Migration: remove legacy flat commands superseded by routers
 rm -f ~/.cursor/commands/jira-{read,create,comment}.md \
       ~/.cursor/commands/merge-request-{review,fix}.md
-# Migration: remove obsolete shared lib (no longer used)
-rm -rf ~/.cursor/commands/lib
 ```
 
 ### Clone, then symlink (easy updates via `git pull`)
@@ -68,8 +69,7 @@ ln -sfn ~/src/custom-cursor-skills/jira ~/.cursor/commands/jira
 ln -sfn ~/src/custom-cursor-skills/merge-request ~/.cursor/commands/merge-request
 ln -sfn ~/src/custom-cursor-skills/remote-analyze ~/.cursor/commands/remote-analyze
 ln -sfn ~/src/custom-cursor-skills/postgres-optimize ~/.cursor/commands/postgres-optimize
-# Drop obsolete lib symlink if present
-rm -f ~/.cursor/commands/lib
+ln -sfn ~/src/custom-cursor-skills/lib ~/.cursor/commands/lib
 ```
 
 ### Use the clone as `~/.cursor/commands`
@@ -114,11 +114,12 @@ for f in ~/src/custom-cursor-skills/*.md; do
     cp -a ~/src/custom-cursor-skills/"$name"/. ~/.cursor/skills/"$name"/
   fi
 done
-# Drop obsolete lib symlink/dir if present
-rm -rf ~/.cursor/skills/lib
+# Shared AskUser protocol (skills resolve …/skills/lib/ask-user.md)
+mkdir -p ~/.cursor/skills/lib
+cp ~/src/custom-cursor-skills/lib/ask-user.md ~/.cursor/skills/lib/ask-user.md
 ```
 
-**Note:** Routers resolve modules relative to the command file: same-directory `_common.md` / `<subcommand>.md` (this skills layout), else sibling `jira/` or `merge-request/` (CLI commands layout). Both installs work after the copy above.
+**Note:** Routers resolve modules relative to the command file: same-directory `_common.md` / `<subcommand>.md` (this skills layout), else sibling `jira/` or `merge-request/` (CLI commands layout). AskUser lives in shared `lib/ask-user.md`. Both installs work after the copy above.
 
 ### Project skills (team / repo-local)
 
@@ -137,6 +138,8 @@ for f in "$REPO"/*.md; do
     cp -a "$REPO/$name"/. .cursor/skills/"$name"/
   fi
 done
+mkdir -p .cursor/skills/lib
+cp "$REPO/lib/ask-user.md" .cursor/skills/lib/ask-user.md
 ```
 
 Commit `.cursor/skills/` with the project if the whole team should get them.
@@ -162,8 +165,8 @@ Run remote-analyze as a skill: database db01.example.com replication lag
 
 | | Cursor CLI **commands** | Cursor IDE **skills** |
 |--|-------------------------|------------------------|
-| Location | `~/.cursor/commands/<name>.md` (+ optional `<name>/` modules) | `~/.cursor/skills/<name>/SKILL.md` or `.cursor/skills/<name>/SKILL.md` |
-| Layout | One top-level `.md` (+ optional module dir) | One folder + `SKILL.md` (+ optional module files) |
+| Location | `~/.cursor/commands/<name>.md` (+ optional `<name>/` modules + `lib/`) | `~/.cursor/skills/<name>/SKILL.md` or `.cursor/skills/<name>/SKILL.md` (+ shared `lib/`) |
+| Layout | One top-level `.md` (+ optional module dir + `lib/ask-user.md`) | One folder + `SKILL.md` (+ optional module files + shared `lib/`) |
 | Invoke | `/commit`, `/jira read …`, `/merge-request create …` | Slash commands in Agent chat (`/commit …`) or ask by skill name |
 | Same file? | Yes — copy or symlink the repo `.md` as the command file or as `SKILL.md` | Yes |
 
@@ -187,7 +190,7 @@ You can install **both**: keep CLI copies under `~/.cursor/commands/` and skill 
 These rules appear across the command definitions and should be treated as hard constraints:
 
 1. **User-facing output is English** — status, reports, drafts, and questions — even if the user writes in another language.
-2. **Ask before mutating** — commits, pushes, MR/PR creation, Jira writes, and applying review fixes require an explicit confirmation (`AskQuestion`) with a visible draft/plan.
+2. **Ask before mutating** — commits, pushes, MR/PR creation, Jira writes, and applying review fixes require an explicit confirmation via **AskUser** ([`lib/ask-user.md`](lib/ask-user.md): Cursor `AskQuestion` or Grok Build `ask_user_question`; chat numbered options only if neither tool exists) with a visible draft/plan.
 3. **Do not guess required IDs** — missing MR IDs, ticket keys, FQDNs, or system types → ask or abort with the documented usage message.
 4. **No secrets** — never print tokens, commit credentials, or put passwords/API keys into tickets or MR comments.
 5. **Platform-correct markup** — GitHub GFM vs GitLab Markdown for MR/PR text; **Jira Wiki Markup** for Jira create/comment — never Markdown/GFM/ADF as the authoring dialect for those commands. For `/merge-request create|review|fix`, the forge comes from the **origin URL** (not from which CLI happens to be installed).
@@ -208,7 +211,7 @@ Creates a Conventional Commits commit. On the default branch it can create a fea
 |--|--|
 | **Can do** | Inspect status/diff/log; plan files to stage; draft Conventional Commit message; create `type/short-description` branch; stage and commit after confirmation |
 | **Cannot do** | Commit without confirmation; amend unless user-rule conditions are met; skip hooks; commit secrets (`.env`, credentials, tokens); invent a message when diff + context are insufficient; put emojis/Gitmoji in commit messages; commit on protected ansible branches (even if the user asks) |
-| **Guidelines** | Prefer one logical change per commit; subject imperative, ≤72 chars, no emojis; body explains *why*; issue refs in footer; Conventional Commits mandatory; AskQuestion before commit; ansible: AskQuestion when on main/master/integration/acceptance/production |
+| **Guidelines** | Prefer one logical change per commit; subject imperative, ≤72 chars, no emojis; body explains *why*; issue refs in footer; Conventional Commits mandatory; AskUser before commit; ansible: AskUser when on main/master/integration/acceptance/production |
 
 **Usage examples**
 
@@ -235,7 +238,7 @@ Router with required subcommand. Modules: [`merge-request/_common.md`](merge-req
 |--|--|
 | **Can do** | `create`: detect forge from origin URL; draft title + Summary / Changes / Test plan; push + create via `gh`/`glab`/MCP. `review`: resolve MR ID; multi-pass review; English report; optional inline comments + GitHub `suggestion` fences. `fix`: triage threads; apply minimal fixes after confirmation; optional commit/push/reply (+ resolve GitHub threads for ✅ Fixed) |
 | **Cannot do** | Run without a valid subcommand; push/create/fix without confirmation; force-push; invent fake test steps; use Jira markup in MR/PR bodies; auto-post reviews (only on explicit request); invent an MR ID |
-| **Guidelines** | Subcommand required (`AskQuestion` or abort). Always **Read** `_common` + subcommand module. Origin URL decides the forge. Title plain text; body platform Markdown. Minimal diffs for `fix`; deepen security on `review` when Focus says so. |
+| **Guidelines** | Subcommand required (**AskUser** or abort). Always **Read** `_common` + subcommand module. Origin URL decides the forge. Title plain text; body platform Markdown. Minimal diffs for `fix`; deepen security on `review` when Focus says so. |
 
 **Usage examples**
 
@@ -329,9 +332,9 @@ Creates, extends, improves, or reviews Ansible roles, playbooks, and related inv
 
 | | |
 |--|--|
-| **Can do** | Discover repo layout, conventions, and optional `pitops/ansible` context; **all user-facing output in English** (status, plans, reports, errors, questions) including an English plan with **AskQuestion** before writes (mutating modes); implement or extend roles/playbooks with minimal scope; multi-pass review + security; fix loop (≤ **4**) for Critical/Major; local `yamllint` / `ansible-lint` / `ansible-playbook --syntax-check` when available; structured report with verification and follow-ups |
+| **Can do** | Discover repo layout, conventions, and optional `pitops/ansible` context; **all user-facing output in English** (status, plans, reports, errors, questions) including an English plan with **AskUser** before writes (mutating modes); implement or extend roles/playbooks with minimal scope; multi-pass review + security; fix loop (≤ **4**) for Critical/Major; local `yamllint` / `ansible-lint` / `ansible-playbook --syntax-check` when available; structured report with verification and follow-ups |
 | **Cannot do** | Commit, push, or open MR/PR (use `/commit`, `/merge-request create`); deploy or run plays against live inventory without an explicit post-report request; embed secrets (Vault/ref names OK); apply writes without confirmation in `create` / `extend` / `improve`; invent lint or syntax-check results |
-| **Guidelines** | **English only** for all user-facing output; target required for `extend`, `improve`, and `review`; `review` is findings-only; max **4** fix loops; warn on protected branches in `pitops/ansible` and defer commits to `/commit`. Inline quality lenses (minimal change, review, security; optional focus lenses). AskQuestion before writes. |
+| **Guidelines** | **English only** for all user-facing output; target required for `extend`, `improve`, and `review`; `review` is findings-only; max **4** fix loops; warn on protected branches in `pitops/ansible` and defer commits to `/commit`. Inline quality lenses (minimal change, review, security; optional focus lenses). AskUser before writes. |
 
 **Usage examples**
 
@@ -379,4 +382,4 @@ Creates, extends, improves, or reviews Ansible roles, playbooks, and related inv
 5. Do not commit `~/.cursor/.env`, tokens, or host-specific secrets.
 6. For routers (`jira`, `merge-request`, `remote-analyze`) and sequential loaders (`postgres-optimize`): keep the top-level file thin; put shared rules in `_common.md` and phases in named modules; never register module `.md` files as top-level slash-commands.
 7. Preserve absolute remote read-only on ops analysis commands — never add a remote write path “just to finish” a run.
-8. Do **not** reintroduce dependencies on `~/.cursor/rules` personas or a shared Task-dispatch `lib/` — keep multi-pass quality as inline phases/lenses.
+8. Do **not** reintroduce dependencies on `~/.cursor/rules` personas or a Task-dispatch multi-agent `lib/` — keep multi-pass quality as inline phases/lenses. Shared **`lib/ask-user.md`** (AskUser protocol) is allowed and required for confirmation gates.

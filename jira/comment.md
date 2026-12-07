@@ -67,7 +67,7 @@ The ticket key is the **first argument** after the subcommand. Optional free tex
 
 **When unclear → ask the user (required):**
 
-If the desired comment content is **not clear** (neither from prompt nor context), prefer **`AskQuestion`**. If AskQuestion is unavailable, present the **same numbered options in chat** and wait — do not guess, and do not post without confirmation.
+If the desired comment content is **not clear** (neither from prompt nor context), prefer **AskUser** (see `lib/ask-user.md`). Do not guess, and do not post without confirmation.
 
 Question:
 
@@ -103,7 +103,7 @@ Optional: load short ticket info (Summary, Status) for the confirmation shown to
 
 ### Phase 4: Show comment draft and obtain confirmation (required)
 
-**Always before posting**, show the full comment draft and wait for confirmation via **`AskQuestion`** (or the same numbered options in chat if AskQuestion is unavailable).
+**Always before posting**, show the full comment draft and wait for confirmation via **AskUser** (see `lib/ask-user.md`; chat numbered options only if neither question tool exists).
 
 **Do not post automatically** — only after explicit confirmation.
 
@@ -116,7 +116,7 @@ Optional: load short ticket info (Summary, Status) for the confirmation shown to
 Post this comment to <TICKET-KEY>?
 ```
 
-**AskQuestion** (required — no implicit continuation): Prefer `AskQuestion` with the options below. If that tool is unavailable, present the **same numbered options in chat** and wait for an explicit choice. Do **not** proceed without confirmation.
+**AskUser** (required — no implicit continuation): Use the harness question tool per `lib/ask-user.md` (`AskQuestion` or `ask_user_question`) with the options below. Do **not** dump the options in chat when the tool is available. Chat numbered list only if neither tool exists. Do **not** proceed without confirmation.
 
 > Post this comment to <TICKET-KEY>?
 
@@ -220,7 +220,7 @@ Related: <MR/PR link if applicable>
 | No ticket key | Abort immediately (abort message) |
 | Invalid key format | Abort message |
 | Ticket not found | Have the user check the key |
-| Unclear comment content | AskQuestion (or chat options) — do not guess |
+| Unclear comment content | AskUser (or chat fallback per `lib/ask-user.md`) — do not guess |
 | User cancels | Confirm; post nothing |
 | Auth failed | Check credentials |
 | Secrets in draft | Warn, remove from comment, confirm again |

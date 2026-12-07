@@ -1,6 +1,6 @@
 ---
 name: ansible
-description: Create, extend, improve, or review Ansible roles/playbooks. Modes create|extend|improve|review; plan confirmation before writes; max 4 fix loops.
+description: Create, extend, improve, or review Ansible roles/playbooks. Modes create|extend|improve|review; AskUser confirmation before writes; max 4 fix loops.
 ---
 
 # Ansible
@@ -13,6 +13,10 @@ Triggered manually via `/ansible <mode> [target] [focus]`.
 
 **This command definition is in English.** **Always write all user-facing output in English** — status messages, plans, reports, error messages, and questions to the user. This applies even if the user writes in another language.
 
+## AskUser protocol
+
+Before the first confirmation or clarification gate, **Read** `lib/ask-user.md` (commands: sibling `lib/ask-user.md` next to this file; skills: `…/skills/lib/ask-user.md` or `~/.cursor/commands/lib/ask-user.md`). **AskUser** = call `AskQuestion` (Cursor) or `ask_user_question` (Grok Build) when present; chat numbered options only if neither tool exists.
+
 ## ⚠️ Arguments: mode (+ optional target + focus)
 
 | # | Argument | Required | Values | Description |
@@ -23,7 +27,7 @@ Triggered manually via `/ansible <mode> [target] [focus]`.
 
 **Target rules:**
 
-- `extend` / `improve` / `review`: target required (path or name). If missing → `AskQuestion` or abort.
+- `extend` / `improve` / `review`: target required (path or name). If missing → **AskUser** or abort.
 - `create`: target optional when focus fully specifies what to create; otherwise ask for name/type (role vs playbook vs other).
 
 **Focus** is everything after target (or after mode when target omitted for `create`) and may contain spaces.
@@ -41,7 +45,7 @@ Triggered manually via `/ansible <mode> [target] [focus]`.
 
 **Do not guess.** If mode is missing or not in the allowed set:
 
-1. Prefer `AskQuestion` with options: `create`, `extend`, `improve`, `review`
+1. Prefer **AskUser** (`lib/ask-user.md`) with options: `create`, `extend`, `improve`, `review`
 2. If unanswered → **abort** with:
 
 > This command requires a mode.
@@ -53,7 +57,7 @@ Triggered manually via `/ansible <mode> [target] [focus]`.
 Execute all passes in this chat (parent agent):
 
 ```text
-Discover → Plan → [AskQuestion if mutating] → Implement
+Discover → Plan → [AskUser if mutating] → Implement
        → Review + Security → Fix ≤ 4 → Verify → Report
 
 (review: Discover → Plan → Review + Security → Report)
@@ -102,8 +106,8 @@ Apply these during Implement / Review / Security / Fix; deepen when focus matche
    - **Focus** — remaining text
    - **`create` special case:** if the second token is `role`, `playbook`, or `inventory` and a third token exists, treat the second as artefact type and the third as name (target = that name, optionally normalized to `roles/<name>` / playbook path per repo conventions); focus = remaining tokens after the name
 2. Validate mode ∈ `{create, extend, improve, review}`
-3. If mode invalid/missing → AskQuestion or abort
-4. If target missing for `extend`/`improve`/`review` → AskQuestion or abort
+3. If mode invalid/missing → AskUser or abort
+4. If target missing for `extend`/`improve`/`review` → AskUser or abort
 5. For `create` without target: derive intended artefact type/name from focus or ask
 
 ### Phase 1: Discover repository
@@ -146,7 +150,7 @@ Produce an English plan covering:
 For `create` / `extend` / `improve`:
 
 1. Show the plan (and intended file list)
-2. **`AskQuestion`** — proceed / revise / cancel
+2. **AskUser** — proceed / revise / cancel
 3. On cancel → abort with no writes
 4. On revise → update plan and re-confirm
 
@@ -159,7 +163,7 @@ For `review`: skip confirm; no writes in later phases.
 1. Apply changes with **minimal-change** constraint (smallest diff that meets the request)
 2. Run a **Review** pass (Ansible quality / correctness) and a **Security** pass; deepen optional lenses from focus
 3. **Fix loop** (max **4**): address Critical/Major → re-review; when local tools exist, run `yamllint` / `ansible-lint` / `ansible-playbook --syntax-check` on changed paths **inside each iteration**
-4. Stop per Workflow loop exit table. Own AskQuestion before further writes after cancel/revise
+4. Stop per Workflow loop exit table. Own AskUser before further writes after cancel/revise
 
 #### `review`
 
@@ -244,7 +248,7 @@ Always emit:
 
 ## Principles
 
-1. **Confirm before mutate** — no writes without AskQuestion approval in mutating modes
+1. **Confirm before mutate** — no writes without AskUser approval in mutating modes
 2. **Quality lenses** — Review + Security every run; optional lenses by focus
 3. **Fix budget 4** — then report remaining opens honestly
 4. **Evidence** — cite paths/tasks; no invented lint results
@@ -257,8 +261,8 @@ Always emit:
 
 | Problem | Action |
 |---------|--------|
-| Missing/invalid mode | AskQuestion or abort with usage |
-| Missing target (`extend`/`improve`/`review`) | AskQuestion or abort |
+| Missing/invalid mode | AskUser or abort with usage |
+| Missing target (`extend`/`improve`/`review`) | AskUser or abort |
 | Not an Ansible-looking repo | Ask whether to continue; if yes, use sensible defaults and state assumptions |
 | User cancels confirm | Abort; no further writes |
 | Lint tools missing | Skip verify checks; document |

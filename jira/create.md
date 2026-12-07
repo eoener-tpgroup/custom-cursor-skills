@@ -33,7 +33,7 @@ Wiki Markup, security, and auth: see `jira/_common.md`.
 
 **When unclear → ask the user (required):**
 
-If required information is missing or ambiguous, prefer **`AskQuestion`** (ask individually or bundled as needed). If AskQuestion is unavailable, present the **same questions/options in chat** and wait — do not guess, and do not continue without answers.
+If required information is missing or ambiguous, prefer **AskUser** (ask individually or bundled as needed; see `lib/ask-user.md`). Do not guess, and do not continue without answers.
 
 **Required questions (when not derivable from prompt/context):**
 
@@ -46,7 +46,7 @@ If required information is missing or ambiguous, prefer **`AskQuestion`** (ask i
 | **Component** | Which component area? | Database / Network / Storage / Kubernetes / Monitoring / VMware / Other / … |
 | **Description** | What details should the ticket description include? | Free text |
 
-**AskQuestion example** (when several fields are unclear):
+**AskUser example** (when several fields are unclear):
 
 > I need a few details to create the Jira ticket:
 
@@ -133,7 +133,7 @@ See `jira/_common.md` (Jira access).
 
 ### Phase 4: Show ticket draft and obtain confirmation (required)
 
-**Always before creating**, show the full draft and wait for confirmation via **`AskQuestion`** (or the same numbered options in chat if AskQuestion is unavailable).
+**Always before creating**, show the full draft and wait for confirmation via **AskUser** (see `lib/ask-user.md`; chat numbered options only if neither question tool exists).
 
 **Do not create automatically** — only after explicit confirmation.
 
@@ -156,7 +156,7 @@ See `jira/_common.md` (Jira access).
 Create this ticket in Jira?
 ```
 
-**AskQuestion** (required — no implicit continuation): Prefer `AskQuestion` with the options below. If that tool is unavailable, present the **same numbered options in chat** and wait for an explicit choice. Do **not** proceed without confirmation.
+**AskUser** (required — no implicit continuation): Use the harness question tool per `lib/ask-user.md` (`AskQuestion` or `ask_user_question`) with the options below. Do **not** dump the options in chat when the tool is available. Chat numbered list only if neither tool exists. Do **not** proceed without confirmation.
 
 > Create this Jira ticket?
 
@@ -297,7 +297,7 @@ h2. Expected Outcome
 
 | Problem | Action |
 |---------|--------|
-| Unclear ticket content | AskQuestion (or chat options) — do not guess |
+| Unclear ticket content | AskUser (or chat fallback per `lib/ask-user.md`) — do not guess |
 | Required fields missing | Ask the user; do not fill with defaults |
 | User cancels | Confirm; create nothing |
 | Auth failed | Check credentials |

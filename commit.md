@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Conventional Commits (no emojis). Optional feature branch; pitops/ansible never commits on protected env branches. AskQuestion before commit.
+description: Conventional Commits (no emojis). Optional feature branch; pitops/ansible never commits on protected env branches. AskUser before commit (AskQuestion / ask_user_question).
 ---
 
 # Commit
@@ -43,6 +43,10 @@ Alles **nach** `/commit` im User-Prompt ist optionaler Freitext (`[instructions]
 ## Output language
 
 **Always write all user-facing output in English** — status messages, summaries, error messages, and questions to the user. This applies even if the user writes in another language or this command definition is in German.
+
+## AskUser protocol
+
+Before the first confirmation or clarification gate, **Read** `lib/ask-user.md` (commands: sibling `lib/ask-user.md` next to this file; skills: `…/skills/lib/ask-user.md` or `~/.cursor/commands/lib/ask-user.md`). **AskUser** = call `AskQuestion` (Cursor) or `ask_user_question` (Grok Build) when present; chat numbered options only if neither tool exists.
 
 ## Voraussetzungen
 
@@ -126,12 +130,12 @@ Diese Regel ist **nicht überschreibbar** — auch nicht durch explizite Anweisu
 | Situation | Aktion |
 |-----------|--------|
 | Auf `development` | Feature-Branch von `development` erstellen (User-Branchname oder abgeleitet) |
-| Auf `main`, `master`, `integration`, `acceptance` oder `production` | **AskQuestion** (siehe unten) — nicht automatisch wechseln |
+| Auf `main`, `master`, `integration`, `acceptance` oder `production` | **AskUser** (siehe unten) — nicht automatisch wechseln |
 | Auf anderem Branch (z.B. bestehender Feature-Branch) | Auf aktuellem Branch committen, sofern nicht geschützt |
 | Detached HEAD | User fragen, wie fortzufahren |
 | User fordert Commit auf geschütztem Branch | Ablehnen; Feature-Branch von `development` anbieten |
 
-**AskQuestion** wenn aktuell auf `main` / `master` / `integration` / `acceptance` / `production`:
+**AskUser** wenn aktuell auf `main` / `master` / `integration` / `acceptance` / `production`:
 
 > Current branch `<branch>` is protected in pitops/ansible. How to proceed?
 
@@ -157,7 +161,7 @@ git checkout -b <branch-name>
 # Ansible (explizit von development):
 git fetch origin development
 # If origin/development missing after fetch → abort and inform user
-# If local branch <branch-name> already exists → AskQuestion: choose another name or cancel
+# If local branch <branch-name> already exists → AskUser: choose another name or cancel
 git checkout -b <branch-name> origin/development
 ```
 
@@ -251,9 +255,9 @@ BREAKING CHANGE: /api/v1/* routes are removed. Migrate to /api/v2/*.
 
 ### Phase 5: Entwurf zeigen und bestätigen lassen (Pflicht)
 
-**Vor jeder schreibenden Git-Operation** (`git checkout -b`, `git add`, `git commit`) den vollständigen Plan zeigen und mit **`AskQuestion`** auf Bestätigung warten.
+**Vor jeder schreibenden Git-Operation** (`git checkout -b`, `git add`, `git commit`) den vollständigen Plan zeigen und mit **AskUser** (`lib/ask-user.md`) auf Bestätigung warten.
 
-**Message-Check vor dem Plan:** Draft muss Conventional-Commits-Format erfüllen und **keine Emojis** enthalten. Sonst vor dem AskQuestion korrigieren.
+**Message-Check vor dem Plan:** Draft muss Conventional-Commits-Format erfüllen und **keine Emojis** enthalten. Sonst vor dem AskUser korrigieren.
 
 **Nicht automatisch committen** — erst nach expliziter Bestätigung.
 
@@ -287,7 +291,7 @@ BREAKING CHANGE: /api/v1/* routes are removed. Migrate to /api/v2/*.
 3. Run `git commit` with the message above
 ```
 
-**AskQuestion** (Pflicht — kein Fallback auf implizite Fortsetzung):
+**AskUser** (Pflicht — kein Fallback auf implizite Fortsetzung; siehe `lib/ask-user.md`):
 
 > Proceed with this commit?
 
@@ -342,9 +346,9 @@ EOF
 | Secrets in Diff | Nicht committen; Dateien warnen |
 | Message mit Emoji/Gitmoji oder ohne Conventional-Commits-Format | Vor Commit normalisieren (Emojis entfernen, Type/Subject korrigieren); Plan erneut zeigen |
 | Ansible: Commit auf geschütztem Branch verlangt | Ablehnen; Feature-Branch von `development` anbieten oder abbrechen |
-| Ansible: auf main/master/integration/acceptance/production | AskQuestion — von development branchen oder Cancel |
+| Ansible: auf main/master/integration/acceptance/production | AskUser — von development branchen oder Cancel |
 | Ansible: `origin/development` fehlt nach fetch | Abbrechen; User informieren |
-| Ansible: Feature-Branch-Name existiert bereits | AskQuestion — anderen Namen wählen oder Cancel |
+| Ansible: Feature-Branch-Name existiert bereits | AskUser — anderen Namen wählen oder Cancel |
 | Ansible: Checkout/stash-pop Konflikt beim Branch von development | Abbrechen; User informieren; keinen Commit |
 
 ## Verwandte Commands

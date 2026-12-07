@@ -101,4 +101,4 @@ Recommendations are **advisory** — this command never applies them on the remo
 
 ### Phase 5: Optional deeper dive
 
-`AskQuestion` unless focus already fully answered. Options: disk, memory/OOM, services, network, raw excerpts, **No — done**. Still read-only.
+**AskUser** unless focus already fully answered. Options: disk, memory/OOM, services, network, raw excerpts, **No — done**. Still read-only.

@@ -21,7 +21,7 @@ Loaded by `/merge-request` before every subcommand. Do not run as a standalone c
 |----------|----------------------|------------------|
 | **GitHub** | URL contains `github.com`, or hostname contains `github` (e.g. `github.mycompany.com`) | `gh` CLI — then check `gh auth status` |
 | **GitLab** | Hostname contains `gitlab` (incl. self-hosted, e.g. `gitlab.office.transporeon.com`) | `glab` **or** GitLab MCP (see client choice below) |
-| **Unknown** | Neither rule matches | **Do not guess** — `AskQuestion` (GitHub vs GitLab) or abort. No probing with `gh`/`glab`/MCP for detection. No "push + manual URL" path |
+| **Unknown** | Neither rule matches | **Do not guess** — **AskUser** (GitHub vs GitLab) or abort. No probing with `gh`/`glab`/MCP for detection. No "push + manual URL" path |
 
 **Important:** Availability of `gh`, `glab`, or GitLab MCP **must not override the platform**. URL → platform first, then client.
 
@@ -77,7 +77,7 @@ When unsure, stick to the **common subset** (headings, bullets, checkboxes, fenc
 | 2 | **Chat context** | MR URL, `!42`, `MR 42`, `PR #42` in the conversation |
 | 3 | **Current branch** | Find open MR/PR for the local branch via `gh`/`glab`/GitLab MCP |
 
-**Do not guess.** If no ID can be resolved and no unambiguous MR in context → `AskQuestion` or abort. If multiple MRs are possible → **ask the user**.
+**Do not guess.** If no ID can be resolved and no unambiguous MR in context → **AskUser** or abort. If multiple MRs are possible → **ask the user**.
 
 ## Default branch detection
 

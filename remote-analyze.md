@@ -33,7 +33,7 @@ Triggered manually via `/remote-analyze <subcommand> <fqdn> [focus]`.
 
 ### Missing or invalid subcommand / FQDN
 
-**Do not guess.** Prefer `AskQuestion` (type: `host` \| `database` \| `barman`; then FQDN). If unanswered → **abort**:
+**Do not guess.** Prefer **AskUser** (`lib/ask-user.md`) (type: `host` \| `database` \| `barman`; then FQDN). If unanswered → **abort**:
 
 > This command requires a system type and a FQDN.
 > Usage: `/remote-analyze <host|database|barman> <fqdn> [focus]`
@@ -44,15 +44,17 @@ Triggered manually via `/remote-analyze <subcommand> <fqdn> [focus]`.
 Cursor does not inline nested files. **Read** these modules with the Read tool, resolving paths relative to this command file:
 1. Prefer files in the **same directory** as this file: `_common.md`, then `<subcommand>.md` (skills layout).
 2. Else prefer the **sibling directory** named like this command: `remote-analyze/_common.md`, `remote-analyze/<subcommand>.md` (commands layout).
+3. Shared AskUser protocol: sibling `lib/ask-user.md` (commands: `…/commands/lib/ask-user.md`; skills: `…/skills/lib/ask-user.md` or the commands `lib/` path).
 
 | Order | File (commands layout) | File (skills layout) | Purpose |
 |-------|------------------------|----------------------|---------|
+| 0 | `lib/ask-user.md` | `lib/ask-user.md` (or `~/.cursor/commands/lib/ask-user.md`) | Harness question tool (`AskQuestion` / `ask_user_question`) |
 | 1 | `remote-analyze/_common.md` | `_common.md` | Read-only protocol, SSH, analysis loop |
 | 2 | `remote-analyze/<subcommand>.md` | `<subcommand>.md` | Type-specific collect + report (`host` / `database` / `barman`) |
 
 **Then** execute only that subcommand’s workflow. Pass remaining prompt text (everything after the subcommand) as its arguments (`FQDN` + optional `focus`).
 
-**Precedence:** This router’s abort rules and AskQuestion gates win on conflict. Subcommand modules win over `_common` for phase numbering and type-specific checks. **Remote read-only is absolute** — no focus or analysis pass may authorize a write on the remote host.
+**Precedence:** This router’s abort rules and AskUser gates win on conflict. Subcommand modules win over `_common` for phase numbering and type-specific checks. **Remote read-only is absolute** — no focus or analysis pass may authorize a write on the remote host.
 
 ## Related commands
 

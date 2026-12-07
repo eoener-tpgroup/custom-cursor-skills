@@ -1,6 +1,6 @@
 ---
 name: merge-request
-description: GitHub PR / GitLab MR workflows via subcommands create|review|fix. Requires subcommand. Confirmation before push/create/fixes via AskQuestion.
+description: GitHub PR / GitLab MR workflows via subcommands create|review|fix. Requires subcommand. Confirmation before push/create/fixes via AskUser (AskQuestion / ask_user_question).
 ---
 
 # Merge Request
@@ -34,7 +34,7 @@ Triggered manually via `/merge-request <subcommand> …`.
 
 **Do not guess.** If subcommand is missing or not in the allowed set:
 
-1. Prefer `AskQuestion` with options: `create`, `review`, `fix`
+1. Prefer **AskUser** (`lib/ask-user.md`) with options: `create`, `review`, `fix`
 2. If unanswered → **abort** with:
 
 > This command requires a subcommand.
@@ -46,15 +46,17 @@ Triggered manually via `/merge-request <subcommand> …`.
 Cursor does not inline nested files. **Read** these modules with the Read tool, resolving paths relative to this command file:
 1. Prefer files in the **same directory** as this file: `_common.md`, then `<subcommand>.md` (skills layout: `…/skills/merge-request/SKILL.md` + modules beside it).
 2. Else prefer the **sibling directory** named like this command: `merge-request/_common.md`, `merge-request/<subcommand>.md` (commands layout: `…/commands/merge-request.md` + `…/commands/merge-request/`).
+3. Shared AskUser protocol: sibling `lib/ask-user.md` (commands: `…/commands/lib/ask-user.md`; skills: `…/skills/lib/ask-user.md` or the commands `lib/` path).
 
 | Order | File (commands layout) | File (skills layout) | Purpose |
 |-------|------------------------|----------------------|---------|
+| 0 | `lib/ask-user.md` | `lib/ask-user.md` (or `~/.cursor/commands/lib/ask-user.md`) | Harness question tool (`AskQuestion` / `ask_user_question`) |
 | 1 | `merge-request/_common.md` | `_common.md` | Shared language, platform detect, formatting, git safety |
 | 2 | `merge-request/<subcommand>.md` | `<subcommand>.md` | Subcommand workflow (`create.md` / `review.md` / `fix.md`) |
 
 **Then** execute only that subcommand’s workflow. Pass remaining prompt text (everything after the subcommand) as its arguments.
 
-**Precedence:** This router’s abort rules and AskQuestion gates win on conflict. Subcommand modules win over `_common` for phase numbering and workflow-specific rules.
+**Precedence:** This router’s abort rules and AskUser gates win on conflict. Subcommand modules win over `_common` for phase numbering and workflow-specific rules.
 
 ## Related commands
 

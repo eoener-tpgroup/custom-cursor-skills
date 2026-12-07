@@ -129,7 +129,7 @@ git diff origin/<target-branch>..HEAD --stat
 
 ### Phase 5: Show draft and obtain confirmation (required)
 
-**Before `git push` and MR/PR creation** show the full plan and wait for confirmation with **`AskQuestion`** (or the same numbered options in chat if AskQuestion is unavailable).
+**Before `git push` and MR/PR creation** show the full plan and wait for confirmation with **AskUser** (see `lib/ask-user.md`; chat numbered options only if neither question tool exists).
 
 **Do not automatically push or create MR/PR** — only after explicit confirmation.
 
@@ -183,7 +183,7 @@ GitLab skeleton:
 2. Create MR via `glab` or GitLab MCP
 ```
 
-**AskQuestion** (required — no implicit continuation) — wording matches platform. Prefer `AskQuestion` with the options below. If that tool is unavailable, present the **same numbered options in chat** and wait for an explicit choice. Do **not** proceed without confirmation.
+**AskUser** (required — no implicit continuation) — wording matches platform. Use the harness question tool per `lib/ask-user.md` (`AskQuestion` or `ask_user_question`) with the options below. Do **not** dump the options in chat when the tool is available. Chat numbered list only if neither tool exists. Do **not** proceed without confirmation.
 
 > Proceed with push and pull request creation?  
 > *(GitLab: “Proceed with push and merge request creation?”)*
@@ -255,7 +255,7 @@ EOF
 |---------|--------|
 | On default branch | Abort, recommend `/commit` |
 | Push rejected | Show error, no force-push |
-| Unknown remote host | AskQuestion or abort — do not guess |
+| Unknown remote host | AskUser or abort — do not guess |
 | GitHub without `gh` auth | Abort, guide `gh auth login` |
 | GitLab without `glab` and without MCP | Abort, guide CLI or MCP setup |
 | Auth failed | Inform user |

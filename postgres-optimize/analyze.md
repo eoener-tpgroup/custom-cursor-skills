@@ -130,4 +130,4 @@ Mark apply method: conf **reload** vs **restart** vs OS vs DDL — user applies 
 
 ## Phase 11: Optional deeper dive
 
-`AskQuestion` unless focus fully addressed. Options: memory, WAL/checkpoints, queries, indexes, replication, raw metrics, **No — done**. Still read-only.
+**AskUser** unless focus fully addressed. Options: memory, WAL/checkpoints, queries, indexes, replication, raw metrics, **No — done**. Still read-only.
