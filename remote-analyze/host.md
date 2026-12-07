@@ -4,7 +4,7 @@ Loaded by `/remote-analyze host …` after `remote-analyze/_common.md`. Do not r
 
 **Invocation:** `/remote-analyze host <fqdn> [focus]`
 
-Shared safety, agency, Phase 0–2: see `_common.md`.
+Shared safety, Phase 0–1: see `_common.md`.
 
 ## Arguments
 
@@ -18,18 +18,18 @@ Shared safety, agency, Phase 0–2: see `_common.md`.
 ✅ /remote-analyze host app01.example.com high load and OOM in logs since 06:00
 ```
 
-## Team loop role map
+## Pass map
 
-| Pass | Persona | Output brief fields |
-|------|---------|---------------------|
-| Collect | SRE | identity, resources, load, services, network, journal errors |
-| Optional | Network Engineer | ports, listeners, path issues (if focus) |
-| Challenge | Reality Checker | READ prior in-session briefs; drop unevidenced claims; return challenge notes |
-| Optional | Incident Commander | SEV framing if Critical (in-session brief OK) |
+| Pass | Lens | Output notes |
+|------|------|--------------|
+| Collect | Host reliability | identity, resources, load, services, network, journal errors |
+| Optional | Network | ports, listeners, path issues (if focus) |
+| Challenge | Evidence gate | Drop unevidenced claims; challenge notes |
+| Optional | Incident framing | SEV framing if Critical |
 
-## Workflow (after Phase 0–2)
+## Workflow (after Phase 0–1)
 
-### Phase 3: Collect (read-only)
+### Phase 2: Collect (read-only)
 
 Prefer parallel SSH checks. Cap logs (`journalctl … -n 50`, `tail -n 200`).
 
@@ -49,11 +49,11 @@ Flag: disk >85%, inode pressure, high load, failed units, OOM hints.
 
 Publish collect brief in-session (`phase=collect`, no secrets). Remote stays read-only.
 
-### Phase 4: Challenge loop (≤ 2)
+### Phase 3: Challenge loop (≤ 2)
 
-Reality Checker: every Warning/Critical must cite output. Orchestrator may re-collect **read-only** once per loop for disputed items only.
+Every Warning/Critical must cite output. Re-collect **read-only** once per loop for disputed items only.
 
-### Phase 5: Report
+### Phase 4: Report
 
 ```markdown
 # Remote Analysis: host @ <fqdn>
@@ -71,7 +71,6 @@ Reality Checker: every Warning/Critical must cite output. Orchestrator may re-co
 | Focus / context | … or — |
 | SSH user | … |
 | Analysis time | … (UTC) |
-| Agency roster | loaded / missing |
 
 ## Findings
 ### ✅ Healthy
@@ -100,6 +99,6 @@ Reality Checker: every Warning/Critical must cite output. Orchestrator may re-co
 
 Recommendations are **advisory** — this command never applies them on the remote host.
 
-### Phase 6: Optional deeper dive
+### Phase 5: Optional deeper dive
 
 `AskQuestion` unless focus already fully answered. Options: disk, memory/OOM, services, network, raw excerpts, **No — done**. Still read-only.

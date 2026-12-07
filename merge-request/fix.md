@@ -66,21 +66,7 @@ The MR ID appears in the user prompt **after the command name** (e.g. `/merge-re
 
 See router / `_common`: all user-facing output in **English**.
 
-## Agency agent (Task dispatch — required)
-
-**Before Phase 1:**
-
-1. **Read** `lib/multi-agent-loop.md` (commands: `lib/multi-agent-loop.md`; skills: installed `lib/` copy).
-2. Dispatch a **Task** (`generalPurpose`) for Primary. Prompt must require `Read` of the rule path and include triage scope + review threads in scope. Bus = **in-session**.
-3. Parent owns AskQuestion before applying writes, commits, and replies.
-
-| Role | Path |
-|------|------|
-| Primary | `~/.cursor/rules/engineering-minimal-change-engineer.mdc` |
-
-**Precedence:** This command’s phases, triage categories, dual-platform detection, Content formatting, Git Safety Protocol, and AskQuestion gates win on conflict. The Task brief enforces minimal diffs and refusal of scope creep — it does not expand fixes beyond actionable review items or override abort/confirmation. When project conventions under `.cursor/rules/` or `CONTRIBUTING.md` conflict with a review comment, note the conflict rather than silently over-refactoring.
-
-Missing rule → note skipped. Task unavailable → in-parent fallback per lib.
+Keep fixes minimal: only actionable review items in scope; refuse scope creep. When project conventions under `.cursor/rules/` or `CONTRIBUTING.md` conflict with a review comment, note the conflict rather than silently over-refactoring. AskQuestion before applying writes, commits, and replies.
 
 ## Content formatting — GitLab or GitHub (strict, MCP / CLI / REST)
 

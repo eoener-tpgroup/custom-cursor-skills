@@ -1,11 +1,11 @@
 ---
 name: postgres-optimize
-description: Read-only SSH PostgreSQL tuning advice. Task subagents load ~/.cursor/rules; in-session handoffs; never write remote hosts. Requires FQDN; optional focus.
+description: Read-only SSH PostgreSQL tuning advice. Collect → classify → recommend → challenge → report; never write remote hosts. Requires FQDN; optional focus.
 ---
 
 # PostgreSQL Optimize
 
-Read-only performance analysis of PostgreSQL via SSH: collect metrics, classify workload, deliver prioritized tuning advice. **Never** modifies the remote host. Agent handoffs stay in-session via Task briefs.
+Read-only performance analysis of PostgreSQL via SSH: collect metrics, classify workload, deliver prioritized tuning advice. **Never** modifies the remote host.
 
 Triggered manually via `/postgres-optimize <fqdn> [focus]`.
 
@@ -44,14 +44,13 @@ Cursor does not inline nested files. **Read** modules with the Read tool, resolv
 
 | Order | When | File (commands) | File (skills) | Purpose |
 |-------|------|-----------------|---------------|---------|
-| 1 | Before Phase 0 | `postgres-optimize/_common.md` | `_common.md` | Read-only, SSH, agency, loop |
-| 2 | After Phase 2 SSH OK | `postgres-optimize/collect.md` | `collect.md` | Host + PG metrics collection |
-| 3 | After collect briefs | `postgres-optimize/analyze.md` | `analyze.md` | Classify, recommend, report |
-| — | With agency load | `lib/multi-agent-loop.md` | `../lib/multi-agent-loop.md` (or installed `lib/`) | Real Task dispatch (from `_common`) |
+| 1 | Before Phase 0 | `postgres-optimize/_common.md` | `_common.md` | Read-only, SSH, analysis loop |
+| 2 | After Phase 1 SSH OK | `postgres-optimize/collect.md` | `collect.md` | Host + PG metrics collection |
+| 3 | After collect notes | `postgres-optimize/analyze.md` | `analyze.md` | Classify, recommend, report |
 
-Execute phases in order. Do **not** load `analyze.md` until collect briefs exist. Pass prompt text after the command name as `FQDN` + optional `focus`.
+Execute phases in order. Do **not** load `analyze.md` until collect notes exist. Pass prompt text after the command name as `FQDN` + optional `focus`.
 
-**Precedence:** This router’s abort rules win on conflict. Module phase numbering wins over `_common` within that module. Agency roles run via **Task** + `~/.cursor/rules`. **Remote read-only is absolute** — no persona, focus, or Task brief may authorize a write, reload, VACUUM, or config change on the remote host.
+**Precedence:** This router’s abort rules win on conflict. Module phase numbering wins over `_common` within that module. **Remote read-only is absolute** — no focus or analysis pass may authorize a write, reload, VACUUM, or config change on the remote host.
 
 ## Related commands
 

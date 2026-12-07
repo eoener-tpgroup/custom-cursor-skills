@@ -1,16 +1,16 @@
 # PostgreSQL Optimize — collect module
 
-Loaded by `/postgres-optimize` after `_common.md` Phase 2 SSH OK. Do not run standalone.
+Loaded by `/postgres-optimize` after `_common.md` Phase 1 SSH OK. Do not run standalone.
 
-Produces **orchestrator briefs** for analyze. All checks read-only per `_common`.
+Produces **collect notes** for analyze. All checks read-only per `_common`.
 
-## Role map (this module)
+## Pass map (this module)
 
-| Pass | Persona | Brief |
-|------|---------|-------|
-| Host | SRE | CPU, RAM, disk/WAL mounts, iostat, swappiness, PG processes |
-| Layout + config | DBRE | version, role, paths, non-default conf, extensions |
-| Stats | Database Optimizer + Performance Benchmarker | pg_settings snapshot, workload signals, statements if available |
+| Pass | Lens | Notes |
+|------|------|-------|
+| Host | Capacity | CPU, RAM, disk/WAL mounts, iostat, swappiness, PG processes |
+| Layout + config | DB operations | version, role, paths, non-default conf, extensions |
+| Stats | Tuning / metrics | pg_settings snapshot, workload signals, statements if available |
 
 Prefer parallel SSH. Aggregate — no raw megabyte dumps. Cap logs/query rows.
 
@@ -101,7 +101,7 @@ Activity >5 min, `idle in transaction`; blocking chains summary.
 
 ## Collect handoff
 
-Publish an **in-session** collect brief for the parent / next Tasks:
+Publish an **in-session** collect brief for the analyze module:
 
 - `run_id`, `fqdn`, `focus`, `pg_version`, `cluster_role`, `from_role`, `phase=collect`
 - `host_summary`, `settings_highlights`, `workload_signals`, `pain_signals[]`, `skipped[]`

@@ -2,14 +2,14 @@
 
 Loaded after `collect.md` handoff. Do not run standalone. Read-only: recommendations are advisory only.
 
-## Role map (this module)
+## Pass map (this module)
 
-| Pass | Persona | Output |
-|------|---------|--------|
-| Classify | Performance Benchmarker + Optimizer | Workload profile + evidence table |
-| Draft recs | Database Optimizer (+ DBRE for HA/repl context) | Prioritized recommendations with risk |
-| Challenge (≤ 3) | Reality Checker (+ Performance) | READ prior in-session briefs; drop unevidenced 🔴; return challenge notes; optional one remote recollect |
-| Report | Orchestrator | Final English report |
+| Pass | Lens | Output |
+|------|------|--------|
+| Classify | Metrics / workload | Workload profile + evidence table |
+| Draft recs | Tuning (+ HA/repl context) | Prioritized recommendations with risk |
+| Challenge (≤ 3) | Evidence gate | Drop unevidenced 🔴; challenge notes; optional one remote recollect |
+| Report | Parent | Final English report |
 
 ## Phase 7: Workload classification
 
@@ -96,7 +96,6 @@ Mark apply method: conf **reload** vs **restart** vs OS vs DDL — user applies 
 | PostgreSQL version | … |
 | Cluster role | Primary / Standby |
 | Analysis time | … (UTC) |
-| Agency roster | … |
 
 ## Host resources
 | Resource | Value | Notes |
