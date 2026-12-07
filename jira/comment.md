@@ -11,7 +11,7 @@ Posts a **comment** on an existing Jira ticket. Comment content comes from the u
 Wiki Markup, security, and auth: see `jira/_common.md`.
 
 **Comment-only nuances** (in addition to `_common`):
-- Do **not** adopt the Jira agency agent’s commit/branch conventions when this command only posts a comment.
+- Do **not** apply commit/branch conventions when this command only posts a comment.
 - Do **not** mirror Markdown from existing ticket comments — convert ideas into **Jira Wiki Markup**.
 
 ---
@@ -63,7 +63,7 @@ The ticket key is the **first argument** after the subcommand. Optional free tex
 3. No internal tool/agent references, no meta-comments about automation
 4. Professional, factual tone — as if the user wrote it personally
 5. Format as **Jira Wiki Markup** (see `jira/_common.md`) — do not mirror existing ticket comments as Markdown
-6. Do not adopt commit/branch conventions from the agency agent — this subcommand only posts a comment
+6. Do not adopt commit/branch conventions — this subcommand only posts a comment
 
 **When unclear → ask the user (required):**
 

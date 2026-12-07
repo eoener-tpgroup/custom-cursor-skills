@@ -4,7 +4,7 @@ Loaded by `/remote-analyze barman …` after `remote-analyze/_common.md`. Do not
 
 **Invocation:** `/remote-analyze barman <fqdn> [focus]`
 
-Shared safety, agency, Phase 0–2: see `_common.md`.
+Shared safety, Phase 0–1: see `_common.md`.
 
 ## Arguments
 
@@ -18,18 +18,18 @@ Shared safety, agency, Phase 0–2: see `_common.md`.
 ✅ /remote-analyze barman barman01.example.com WAL gaps for dbreporting since yesterday
 ```
 
-## Team loop role map
+## Pass map
 
-| Pass | Persona | Output brief fields |
-|------|---------|---------------------|
-| Collect | DBRE | servers, check results, backup age, WAL continuity, disk |
-| Collect OS | SRE | backup mounts, cron presence (list only), logs |
-| Challenge | Reality Checker | READ prior in-session briefs; evidence gate |
-| Optional | Incident Commander | SEV if backups/WAL Critical |
+| Pass | Lens | Output notes |
+|------|------|--------------|
+| Collect | Backup reliability | servers, check results, backup age, WAL continuity, disk |
+| Collect OS | Host reliability | backup mounts, cron presence (list only), logs |
+| Challenge | Evidence gate | Drop unevidenced claims |
+| Optional | Incident framing | SEV if backups/WAL Critical |
 
-## Workflow (after Phase 0–2)
+## Workflow (after Phase 0–1)
 
-### Phase 3: Discover layout
+### Phase 2: Discover layout
 
 - `ps aux | grep -E '[b]arman'`
 - Paths: `/srv/barman*/`, `/srv/<service>/conf/barman.conf`, `/srv/<service>/log/barman.log`
@@ -37,7 +37,7 @@ Shared safety, agency, Phase 0–2: see `_common.md`.
 - `barman --version` (as barman user if needed)
 - Cron: `crontab -l -u barman` or `/etc/cron.d/*barman*` — **list only; never run `barman cron`**
 
-### Phase 4: Barman read-only commands
+### Phase 3: Barman read-only commands
 
 Prefer `sudo -u barman …` when required:
 
@@ -53,13 +53,13 @@ Prefer `sudo -u barman …` when required:
 
 **Never:** `backup`, `recover`, `delete`, `switch-wal`, `cron`, `rebuild-xlogdb`, `put-wal`.
 
-### Phase 5: Config, logs, disk
+### Phase 4: Config, logs, disk
 
 - `cat` `barman.conf` + `conf.d/` — retention, method, archiver, max age, compression
 - `tail -n 200` barman log
 - `df -h` on `/srv/` backup mounts
 
-### Phase 6: Cross-checks
+### Phase 5: Cross-checks
 
 - SSH/connectivity hints from `barman check` only (do not rewrite keys)
 - Backup age vs retention; WAL gaps; failed/expired count; cron schedule **presence** only
@@ -68,11 +68,11 @@ Prefer `sudo -u barman …` when required:
 
 Publish collect briefs in-session. Remote stays read-only.
 
-### Phase 7: Challenge loop (≤ 2)
+### Phase 6: Challenge loop (≤ 2)
 
 Per `_common`.
 
-### Phase 8: Report
+### Phase 7: Report
 
 ```markdown
 # Remote Analysis: barman @ <fqdn>
@@ -91,7 +91,6 @@ Per `_common`.
 | SSH user | … |
 | Barman version | … |
 | Analysis time | … (UTC) |
-| Agency roster | … |
 
 ## Findings
 ### ✅ Healthy
@@ -111,6 +110,6 @@ Per `_common`.
 
 Advisory only — never trigger backups or WAL switches on the remote host.
 
-### Phase 9: Optional deeper dive
+### Phase 8: Optional deeper dive
 
 Ask unless focus covered. Options: one server deep-dive, WAL continuity, disk, logs, **No — done**. Still read-only.

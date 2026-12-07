@@ -4,7 +4,7 @@ Loaded by `/remote-analyze database …` after `remote-analyze/_common.md`. Do n
 
 **Invocation:** `/remote-analyze database <fqdn> [focus]`
 
-Shared safety, agency, Phase 0–2: see `_common.md`. For tuning recommendations use `/postgres-optimize`.
+Shared safety, Phase 0–1: see `_common.md`. For tuning recommendations use `/postgres-optimize`.
 
 ## Arguments
 
@@ -18,19 +18,19 @@ Shared safety, agency, Phase 0–2: see `_common.md`. For tuning recommendations
 ✅ /remote-analyze database db01.example.com replication lag and long-running queries
 ```
 
-## Team loop role map
+## Pass map
 
-| Pass | Persona | Output brief fields |
-|------|---------|---------------------|
-| Collect OS | SRE | mounts, PG processes, units, disk on data/WAL |
-| Collect PG | DBRE | cluster role, replication, WAL/archiver, connections, locks |
-| Optional | Database Optimizer | perf signals if focus is slow queries / cache / bloat |
-| Challenge | Reality Checker | READ prior in-session briefs; evidence gate |
-| Optional | Incident Commander | SEV if replication/archiver Critical |
+| Pass | Lens | Output notes |
+|------|------|--------------|
+| Collect OS | Host reliability | mounts, PG processes, units, disk on data/WAL |
+| Collect PG | Database reliability | cluster role, replication, WAL/archiver, connections, locks |
+| Optional | Tuning signals | perf signals if focus is slow queries / cache / bloat |
+| Challenge | Evidence gate | Drop unevidenced claims |
+| Optional | Incident framing | SEV if replication/archiver Critical |
 
-## Workflow (after Phase 0–2)
+## Workflow (after Phase 0–1)
 
-### Phase 3: Discover layout + connect (read-only)
+### Phase 2: Discover layout + connect (read-only)
 
 - Processes: `ps aux | grep -E '[p]ostgres|[p]g_'`
 - Units: `systemctl status 'postgresql*' --no-pager`
@@ -45,7 +45,7 @@ sudo -u <pg_service_user> psql -h /srv/<service_name> -U <pg_service_user> -d po
 
 No passwords in commands — peer/unix only. Auth fail → OS/file discovery only.
 
-### Phase 4: Collect PostgreSQL (SELECT-only)
+### Phase 3: Collect PostgreSQL (SELECT-only)
 
 Summarize; do not dump raw megabytes. Cap activity/log tails.
 
@@ -62,19 +62,19 @@ Summarize; do not dump raw megabytes. Cap activity/log tails.
 | Extensions / roles / tablespaces | installed exts; roles **without** password hashes; tablespace locations |
 | Locks | blocking summary `pg_locks` + activity |
 
-### Phase 5: OS database context
+### Phase 4: OS database context
 
 Data/WAL `df -h`; `systemctl is-active`; `journalctl -u <pg_unit> --no-pager -n 100` or PG log tail (read-only).
 
 **Focus:** e.g. replication → lag/slots/recovery first with extra depth; keep checklist unless scope limited.
 
-Publish collect briefs in-session (OS + PG passes). Remote stays read-only.
+Keep collect notes in-session (OS + PG passes). Remote stays read-only.
 
-### Phase 6: Challenge loop (≤ 2)
+### Phase 5: Challenge loop (≤ 2)
 
 Same as `_common`: no unevidenced Critical/Warning; optional one read-only recollect per loop.
 
-### Phase 7: Report
+### Phase 6: Report
 
 ```markdown
 # Remote Analysis: database @ <fqdn>
@@ -94,7 +94,6 @@ Same as `_common`: no unevidenced Critical/Warning; optional one read-only recol
 | PostgreSQL version | … |
 | Cluster role | Primary / Standby |
 | Analysis time | … (UTC) |
-| Agency roster | … |
 
 ## Findings
 ### ✅ Healthy
@@ -114,6 +113,6 @@ Same as `_common`: no unevidenced Critical/Warning; optional one read-only recol
 
 Advisory only on the remote host. Point to `/postgres-optimize <fqdn>` when tuning is the next step.
 
-### Phase 8: Optional deeper dive
+### Phase 7: Optional deeper dive
 
 Ask unless focus fully covered. Options: replication, connections/locks, WAL/archive, vacuum/bloat, logs, **No — done**. Still read-only.

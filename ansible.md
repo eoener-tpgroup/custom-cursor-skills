@@ -1,11 +1,11 @@
 ---
 name: ansible
-description: Create, extend, improve, or review Ansible roles/playbooks via Task subagents loading ~/.cursor/rules personas (lib/multi-agent-loop). Modes create|extend|improve|review; plan confirmation before writes; max 4 fix loops.
+description: Create, extend, improve, or review Ansible roles/playbooks. Modes create|extend|improve|review; plan confirmation before writes; max 4 fix loops.
 ---
 
 # Ansible
 
-Creates, extends, improves, or reviews Ansible roles, playbooks, and related inventory/config artefacts using a **fixed multi-agent team** (personas from `~/.cursor/rules`).
+Creates, extends, improves, or reviews Ansible roles, playbooks, and related inventory/config artefacts.
 
 Triggered manually via `/ansible <mode> [target] [focus]`.
 
@@ -48,47 +48,15 @@ Triggered manually via `/ansible <mode> [target] [focus]`.
 > Usage: `/ansible <create|extend|improve|review> [target] [focus]`
 > Example: `/ansible review roles/nginx focus idempotency`
 
-## Agency agent (real Task loop — required)
+## Workflow loop
 
-**Before Phase 2 discovery:**
-
-1. **Read** `lib/multi-agent-loop.md` (commands layout: `lib/multi-agent-loop.md` next to this file’s directory sibling `lib/`; skills: installed `lib/` copy).
-2. Parent = **Orchestrator** — owns plan, AskQuestion, verify commands, and final report. Do **not** role-play Implementer/Reviewer/Security alone when Task is available.
-3. Dispatch **Task** (`generalPurpose`) per role below; each prompt requires `Read` of that role’s `~/.cursor/rules/*.mdc`. Bus = **in-session** (pass `prior_briefs` into later Tasks).
-
-### Core (always — separate Tasks unless noted)
-
-| Role | Path | When | Typical phase |
-|------|------|------|----------------|
-| Orchestrator | `~/.cursor/rules/engineering-multi-agent-systems-architect.mdc` | Always | Parent reads; optional Task for loop design |
-| Implementer | `~/.cursor/rules/engineering-devops-automator.mdc` | Always | Discover assist; Implement (mutating) |
-| Reviewer | `~/.cursor/rules/engineering-code-reviewer.mdc` | Always | Review pass |
-| Security | `~/.cursor/rules/security-cloud-security-architect.mdc` | Always | Security pass (may run parallel with Reviewer) |
-| Diff-Guard | `~/.cursor/rules/engineering-minimal-change-engineer.mdc` | Mutating modes only | Constrain Implementer / fix loops |
-
-### Optional (Task when focus/target matches)
-
-| Signal | Path |
-|--------|------|
-| Secrets, Vault, credentials | `~/.cursor/rules/security-secrets-credential-engineer.mdc` |
-| Network, firewall, LB | `~/.cursor/rules/engineering-network-engineer.mdc` |
-| Reliability, ops, SLO | `~/.cursor/rules/engineering-sre.mdc` |
-| Docs, meta, README | `~/.cursor/rules/engineering-technical-writer.mdc` |
-| Explicit appsec / injection / auth focus | `~/.cursor/rules/security-appsec-engineer.mdc` |
-
-**Precedence:** This command’s phases, safety rules, confirm gates, max fix loops, and abort conditions win on conflict. Task briefs guide quality; they do not replace phases, auto-deploy, commit, or invent findings without reading the repo.
-
-Missing rule file → skip role; note in roster. Task unavailable → in-parent fallback per lib.
-
-## Team loop (always — Task per role)
-
-Fixed pipeline for every run (`lib/multi-agent-loop.md`):
+Execute all passes in this chat (parent agent):
 
 ```text
-Discover(Task) → Plan(parent) → [AskQuestion if mutating] → Implement(Task)
-       → Review+Security(Tasks) → Fix ≤ 4 (Task pair) → Verify(parent) → Report(parent)
+Discover → Plan → [AskQuestion if mutating] → Implement
+       → Review + Security → Fix ≤ 4 → Verify → Report
 
-(review: Discover → Plan → Review+Security(Tasks) → Report)
+(review: Discover → Plan → Review + Security → Report)
 ```
 
 | Exit | Behavior |
@@ -98,6 +66,21 @@ Discover(Task) → Plan(parent) → [AskQuestion if mutating] → Implement(Task
 | User cancels confirm / stop | Abort; do not apply further writes after cancel |
 
 **Severity for loop exit:** Critical / Major block exit; Minor / Suggestion / Question do not force another loop (may still fix within remaining budget).
+
+### Quality lenses (inline)
+
+Apply these during Implement / Review / Security / Fix; deepen when focus matches:
+
+| Lens | When | Emphasis |
+|------|------|----------|
+| Minimal change | Mutating modes | Smallest diff that meets the request; refuse scope creep |
+| Ansible quality | Always | Idempotency, handlers, tags, naming, lint |
+| Security | Always | Privileges, become, secrets/Vault refs, exposure |
+| Secrets / Vault | Focus or target touches credentials | Never embed plaintext secrets |
+| Network / LB | Focus mentions network/firewall/LB | Connectivity and listener assumptions |
+| Reliability | Focus mentions ops/SLO | Failure modes, handlers, restart safety |
+| Docs | Focus mentions docs/README/meta | Accurate meta/README only if in scope |
+| Appsec | Focus mentions injection/auth | AuthZ, templates, untrusted input |
 
 ## Safety protocol (strict)
 
@@ -123,14 +106,7 @@ Discover(Task) → Plan(parent) → [AskQuestion if mutating] → Implement(Task
 4. If target missing for `extend`/`improve`/`review` → AskQuestion or abort
 5. For `create` without target: derive intended artefact type/name from focus or ask
 
-### Phase 1: Load agency team
-
-1. Read `lib/multi-agent-loop.md`
-2. Build roster: **core** (Diff-Guard only for mutating modes) + **optional** by focus/target signals
-3. Record dispatch plan (Task vs fallback) and skipped (missing) rules for the report
-4. Do not bulk-Read every rule into the parent as a substitute for Task when Task works
-
-### Phase 2: Discover repository
+### Phase 1: Discover repository
 
 Inspect the current workspace (read-only):
 
@@ -154,18 +130,18 @@ If detected:
 - Note that follow-up `/commit` must use a feature branch from `development` — this command does **not** commit
 - Prefer in-repo layout/naming over inventing new top-level trees
 
-### Phase 3: Plan
+### Phase 2: Plan
 
 Produce an English plan covering:
 
 1. Mode + target + focus interpretation
 2. Files to add/change (or review scope)
-3. Team roster (core + optional)
+3. Quality lenses that apply this run (minimal change, security, optional focus lenses)
 4. Risks (secrets, handlers, privilege, blast radius)
 5. Verification commands available locally
 6. Out of scope / non-goals for this run
 
-### Phase 4: Confirm (mutating modes only)
+### Phase 3: Confirm (mutating modes only)
 
 For `create` / `extend` / `improve`:
 
@@ -176,23 +152,23 @@ For `create` / `extend` / `improve`:
 
 For `review`: skip confirm; no writes in later phases.
 
-### Phase 5: Execute
+### Phase 4: Execute
 
 #### `create` / `extend` / `improve`
 
-1. **Implementer Task** applies changes (prompt includes Diff-Guard constraints / rule path for mutating modes)
-2. **Reviewer Task** + **Security Task** (parallel OK) + matching optional Tasks assess the result; fold briefs in-session
-3. **Fix loop** (max **4**): Implementer Task addresses Critical/Major → re-dispatch Reviewer/Security Tasks; when local tools exist, run `yamllint` / `ansible-lint` / `ansible-playbook --syntax-check` on changed paths **inside each iteration** (parent or Implementer Task)
-4. Stop per Team loop exit table. Parent owns AskQuestion — never the subagent alone.
+1. Apply changes with **minimal-change** constraint (smallest diff that meets the request)
+2. Run a **Review** pass (Ansible quality / correctness) and a **Security** pass; deepen optional lenses from focus
+3. **Fix loop** (max **4**): address Critical/Major → re-review; when local tools exist, run `yamllint` / `ansible-lint` / `ansible-playbook --syntax-check` on changed paths **inside each iteration**
+4. Stop per Workflow loop exit table. Own AskQuestion before further writes after cancel/revise
 
 #### `review`
 
 1. No file writes
-2. Dispatch Reviewer + Security Tasks (optional domain Tasks); architecture/correctness → Ansible quality → security
-3. Classify findings from Task briefs: Critical / Major / Minor / Suggestion / Question
+2. Review for architecture/correctness → Ansible quality → security (plus optional focus lenses)
+3. Classify findings: Critical / Major / Minor / Suggestion / Question
 4. Skip fix loops (report findings only) unless the user explicitly asks to switch mode afterward
 
-### Phase 6: Verify
+### Phase 5: Verify
 
 Run when tools exist locally; never invent success:
 
@@ -204,7 +180,7 @@ Run when tools exist locally; never invent success:
 
 If a tool is missing → note under Verification as skipped. **Do not** SSH to targets or run plays against inventory unless explicitly requested after the report.
 
-### Phase 7: Report
+### Phase 6: Report
 
 Always emit:
 
@@ -214,10 +190,10 @@ Always emit:
 ## Executive Summary
 <2-4 sentences: what was done or found; open Critical/Major count>
 
-## Team roster (loaded / skipped)
-| Role | Rule | Dispatch | Status |
-|------|------|----------|--------|
-| ... | ... | Task / in-parent fallback | loaded / skipped (missing) |
+## Lenses applied
+| Lens | Why |
+|------|-----|
+| ... | always / focus signal |
 
 ## Plan vs delivered
 < Bullets: planned vs actual; note confirm outcome >
@@ -269,13 +245,13 @@ Always emit:
 ## Principles
 
 1. **Confirm before mutate** — no writes without AskQuestion approval in mutating modes
-2. **Team always** — Task-dispatch core roster every run; optionals by signal (`lib/multi-agent-loop.md`)
+2. **Quality lenses** — Review + Security every run; optional lenses by focus
 3. **Fix budget 4** — then report remaining opens honestly
 4. **Evidence** — cite paths/tasks; no invented lint results
 5. **Secrets hygiene** — never embed credentials
 6. **Local verify only** by default
 7. **English** user-facing output
-8. **Command phases win** over persona disagreements
+8. **Command phases win** on conflict
 
 ## Error handling
 
@@ -284,7 +260,6 @@ Always emit:
 | Missing/invalid mode | AskQuestion or abort with usage |
 | Missing target (`extend`/`improve`/`review`) | AskQuestion or abort |
 | Not an Ansible-looking repo | Ask whether to continue; if yes, use sensible defaults and state assumptions |
-| Agency rule file missing | Note skipped; continue |
 | User cancels confirm | Abort; no further writes |
 | Lint tools missing | Skip verify checks; document |
 | Protected branch (pitops/ansible) | Warn; do not commit; suggest feature branch via `/commit` |

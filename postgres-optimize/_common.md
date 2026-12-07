@@ -4,11 +4,9 @@ Loaded by `/postgres-optimize` before collect/analyze. Do not run as a standalon
 
 ## Absolute remote read-only (never override)
 
-**Inspection + advisory recommendations only on the remote host.** Never apply settings, reload, restart, VACUUM/ANALYZE/REINDEX, or terminate backends — not even to “complete” the run or because a Task brief asked for it.
+**Inspection + advisory recommendations only on the remote host.** Never apply settings, reload, restart, VACUUM/ANALYZE/REINDEX, or terminate backends — not even to “complete” the run.
 
 When in doubt on a remote command → **skip**; list under **Commands skipped**.
-
-Agent-to-agent handoffs stay **in-session** (parent folds Task returns and passes `prior_briefs`). That never justifies a remote write.
 
 ### Allowed (remote)
 
@@ -27,54 +25,33 @@ Agent-to-agent handoffs stay **in-session** (parent folds Task returns and passe
 - Write benchmarks: `pgbench` (writes), `fio` write tests, stress tools
 - Mutating `~/.ssh/config` or remote files
 
-## Agency team (real Task loop — required)
+## Analysis loop
 
-**Before Phase 0:**
-
-1. **Read** `lib/multi-agent-loop.md` (commands: `lib/multi-agent-loop.md` from repo root / `../lib/…` from this folder; skills: installed `lib/` copy).
-2. Parent = **Orchestrator** — do **not** role-play the full roster in one agent when Task is available.
-3. Dispatch a **Task** (`generalPurpose`) per role below; each prompt requires `Read` of that role’s rule file. Bus = **in-session**.
-
-### Core (always — separate Tasks)
-
-| Role | Path | Typical phase |
-|------|------|----------------|
-| Orchestrator | `~/.cursor/rules/engineering-multi-agent-systems-architect.mdc` | Parent (+ optional Task for loop design) |
-| Host / capacity | `~/.cursor/rules/engineering-sre.mdc` | Collect |
-| DB operations context | `~/.cursor/rules/engineering-database-reliability-engineer.mdc` | Collect / context |
-| Tuning lead | `~/.cursor/rules/engineering-database-optimizer.mdc` | Classify + recommend |
-| Metrics / classification | `~/.cursor/rules/testing-performance-benchmarker.mdc` | Classify + challenge |
-| Evidence gate | `~/.cursor/rules/testing-reality-checker.mdc` | Challenge (sequential, ≤ 3) |
-
-### Optional (focus signals — Task when matched)
-
-| Signal | Path |
-|--------|------|
-| Network / replication path | `~/.cursor/rules/engineering-network-engineer.mdc` |
-| Outage / SEV language | `~/.cursor/rules/engineering-incident-response-commander.mdc` |
-
-**Precedence:** Phases + absolute **remote** read-only win. Task briefs do not apply remote changes or invent metrics. Missing file → skip; note in roster. Task unavailable → in-parent fallback per lib.
-
-**Dispatch:** Parallel Tasks OK for independent **read-only remote** collect. Challenge = Reality Checker + Performance Benchmarker Tasks sequentially. Each pass → in-session brief for `run_id`.
-
-## Team loop
+Execute all passes in this chat (parent agent). Parallel SSH is fine for independent **read-only** collect. Challenge is sequential.
 
 ```text
-Validate → Load team → SSH
-       → Collect (publish in-session briefs) → Classify + draft recs
+Validate → SSH
+       → Collect (keep notes in-session) → Classify + draft recs
        → Challenge loop (≤ 3) → Final report
        → optional deeper-dive AskQuestion (remote still read-only)
 ```
 
 | Exit | Behavior |
 |------|----------|
-| No High-priority rec without evidence; Reality Checker OK | Finalize report |
+| No High-priority rec without evidence; evidence gate OK | Finalize report |
 | Max challenge loops = **3** | Stop; mark disputed recs as unverified |
 | User cancel | Stop; no further remote commands |
 
-**Challenge:** Reality Checker + Performance Benchmarker — every 🔴 High recommendation needs cited metrics + host context. May trigger **one** extra read-only collect per loop. Never mutate the database to “prove” a tip.
+**Challenge:** Every 🔴 High recommendation needs cited metrics + host context. May trigger **one** extra read-only collect per loop. Never mutate the database to “prove” a tip.
 
-## Shared Phase 0–2
+### Focus depth (optional lenses)
+
+| Signal | Extra depth |
+|--------|-------------|
+| Network / replication path | Connectivity / lag path signals |
+| Outage / SEV language | Severity framing for Critical findings |
+
+## Shared Phase 0–1
 
 ### Phase 0: Validate
 
@@ -82,11 +59,7 @@ Validate → Load team → SSH
 2. FQDN: ≥1 dot, no spaces; prefer lowercase
 3. Invalid/missing → AskQuestion or abort (router message)
 
-### Phase 1: Load team
-
-Read `lib/multi-agent-loop.md`; build roster. Record Task dispatch plan for the report. Do not bulk-Read every rule into the parent as a substitute for Task when Task works.
-
-### Phase 2: SSH check
+### Phase 1: SSH check
 
 ```bash
 ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new "<fqdn>" 'hostname -f && echo OK'
